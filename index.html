@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Материаловедение</title>
+<style>
+:root{--bg:#f1f5f9;--surface:#fff;--text:#0f172a;--muted:#64748b;--border:#e2e8f0;--accent:#1e293b;--accent-hover:#334155;--primary:#0284c7;--primary-light:#e0f2fe;--green-bg:#ecfdf5;--green-border:#10b981;--green-text:#065f46;--red-bg:#fef2f2;--red-border:#ef4444;--red-text:#991b1b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;padding-bottom:80px}
+.topbar{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);padding:14px 20px}
+.topbar-inner{max-width:980px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand-title{font-weight:700;font-size:1.15rem}
+.counter-pill{background:var(--bg);border:1px solid var(--border);padding:4px 10px;border-radius:6px;font-size:.85rem;font-weight:600;color:var(--muted)}
+.online-pill{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;padding:4px 10px;border-radius:6px;font-size:.85rem;font-weight:600}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:8px;font-size:.92rem;font-weight:600;cursor:pointer;border:none;transition:.15s}
+.btn-dark{background:var(--accent);color:#fff}.btn-dark:hover{background:var(--accent-hover)}
+.btn-primary{background:var(--primary);color:#fff;padding:14px 28px;font-size:1rem}.btn-primary:hover{background:#0369a1}
+.layout{max-width:980px;margin:24px auto 0;padding:0 20px;display:grid;grid-template-columns:1fr 260px;gap:24px;align-items:start}
+@media(max-width:840px){.layout{grid-template-columns:1fr}.sidebar{order:-1;position:static!important}}
+.sidebar{position:sticky;top:82px;display:flex;flex-direction:column;gap:16px}
+.side-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px}
+.sidebar-title{font-size:.78rem;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:12px;letter-spacing:.04em}
+.nav-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.nav-btn{aspect-ratio:1;border:1px solid var(--border);background:var(--surface);border-radius:6px;font-size:.85rem;font-weight:600;cursor:pointer}
+.nav-btn:hover{border-color:var(--primary);color:var(--primary)}
+.nav-btn.answered{background:var(--accent);color:#fff;border-color:var(--accent)}
+.nav-btn.res-ok{background:var(--green-border);color:#fff;border-color:var(--green-border)}
+.nav-btn.res-err{background:var(--red-border);color:#fff;border-color:var(--red-border)}
+.range-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.range-btn{padding:7px 8px;border:1px solid var(--border);background:var(--surface);border-radius:6px;font-size:.82rem;font-weight:600;color:var(--text);cursor:pointer;text-align:center;transition:.15s}
+.range-btn:hover{border-color:var(--primary);color:var(--primary);background:#f8fafc}
+.range-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:16px;scroll-margin-top:85px}
+.card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px}
+.q-num{font-size:.85rem;font-weight:700;color:var(--primary)}
+.q-tag{font-size:.78rem;background:var(--primary-light);color:var(--primary);padding:3px 8px;border-radius:5px;font-weight:600}
+.q-text{font-size:1.05rem;font-weight:600;margin-bottom:16px}
+.options{display:flex;flex-direction:column;gap:8px}
+.option{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border:1.5px solid var(--border);border-radius:8px;cursor:pointer;font-size:.95rem}
+.option:hover{border-color:#94a3b8;background:#f8fafc}
+.option input{margin-top:4px;accent-color:var(--accent);width:16px;height:16px}
+.option.selected{border-color:var(--accent);background:#f8fafc}
+.option.correct{background:var(--green-bg)!important;border-color:var(--green-border)!important;color:var(--green-text);font-weight:500}
+.option.wrong{background:var(--red-bg)!important;border-color:var(--red-border)!important;color:var(--red-text)}
+.footer-actions{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;text-align:center;margin-top:24px}
+.score-box{display:none;margin-bottom:18px}.score-num{font-size:2rem;font-weight:700}.score-sub{color:var(--muted);font-size:.95rem}
+.to-top{position:fixed;bottom:24px;right:24px;width:44px;height:44px;border-radius:50%;background:var(--accent);color:#fff;border:none;font-size:1.2rem;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+</style>
+</head>
+<body>
+<header class="topbar">
+    <div class="topbar-inner">
+        <div class="brand">
+            <span class="brand-title">Материаловедение</span>
+            <span class="counter-pill" id="progressPill">Отвечено: 0 / 20</span>
+            <span class="online-pill" id="onlinePill">● Онлайн: 1</span>
+        </div>
+        <button class="btn btn-dark" onclick="loadRandomQuiz()">↻ Случайные 20 вопросов</button>
+    </div>
+</header>
+<div class="layout">
+    <main>
+        <div id="quizContainer"></div>
+        <div class="footer-actions">
+            <div class="score-box" id="scoreBox">
+                <div class="score-num" id="scoreNum">0 / 20</div>
+                <div class="score-sub" id="scoreSub"></div>
+            </div>
+            <button class="btn btn-primary" id="submitBtn" onclick="finishQuiz()">Завершить и проверить</button>
+            <button class="btn btn-dark" id="retryBtn" style="display:none" onclick="reloadCurrentMode()">↻ Пройти заново / Новый билет</button>
+        </div>
+    </main>
+    <aside class="sidebar">
+        <div class="side-box">
+            <div class="sidebar-title">Навигация по билету</div>
+            <div class="nav-grid" id="navGrid"></div>
+        </div>
+        <div class="side-box">
+            <div class="sidebar-title">Билеты по темам (по 10)</div>
+            <div class="range-grid" id="rangeGrid"></div>
+        </div>
+    </aside>
+</div>
+<button class="to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+<script>
+let questions = [], isFinished = false, currentRange = null;
+
+function buildRangeButtons() {
+    const grid = document.getElementById('rangeGrid');
+    for (let start = 1; start <= 190; start += 10) {
+        const end = Math.min(start + 9, 190);
+        const btn = document.createElement('button');
+        btn.className = 'range-btn';
+        btn.id = 'rng-' + start;
+        btn.textContent = start + '–' + end + ' вопросы';
+        btn.onclick = () => loadRangeQuiz(start, end);
+        grid.appendChild(btn);
+    }
+}
+
+function setActiveRange(start) {
+    document.querySelectorAll('.range-btn').forEach(b => b.classList.remove('active'));
+    if (start) {
+        const activeBtn = document.getElementById('rng-' + start);
+        if (activeBtn) activeBtn.classList.add('active');
+    }
+}
+
+async function loadRandomQuiz() {
+    currentRange = null;
+    setActiveRange(null);
+    await fetchAndRender('/api/quiz');
+}
+
+async function loadRangeQuiz(start, end) {
+    currentRange = { start, end };
+    setActiveRange(start);
+    await fetchAndRender('/api/quiz?start=' + start + '&end=' + end);
+}
+
+function reloadCurrentMode() {
+    if (currentRange) loadRangeQuiz(currentRange.start, currentRange.end);
+    else loadRandomQuiz();
+}
+
+async function fetchAndRender(url) {
+    isFinished = false;
+    document.getElementById('scoreBox').style.display = 'none';
+    document.getElementById('submitBtn').style.display = 'inline-flex';
+    document.getElementById('retryBtn').style.display = 'none';
+    const res = await fetch(url);
+    questions = await res.json();
+    renderNav();
+    renderQuestions();
+    updateProgress();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderNav() {
+    const grid = document.getElementById('navGrid');
+    grid.innerHTML = '';
+    questions.forEach((_, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'nav-btn';
+        btn.id = 'nav-' + i;
+        btn.textContent = i + 1;
+        btn.onclick = () => document.getElementById('card-' + i).scrollIntoView({ behavior: 'smooth' });
+        grid.appendChild(btn);
+    });
+}
+
+function renderQuestions() {
+    const box = document.getElementById('quizContainer');
+    box.innerHTML = '';
+    questions.forEach((q, i) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.id = 'card-' + i;
+
+        const header = document.createElement('div');
+        header.className = 'card-header';
+        const num = document.createElement('span');
+        num.className = 'q-num';
+        num.textContent = 'Вопрос ' + (i + 1) + ' из ' + questions.length + ' (№' + q.id + ' в базе)';
+        header.appendChild(num);
+
+        if (q.multiple) {
+            const tag = document.createElement('span');
+            tag.className = 'q-tag';
+            tag.textContent = 'Несколько вариантов';
+            header.appendChild(tag);
+        }
+
+        const text = document.createElement('div');
+        text.className = 'q-text';
+        text.textContent = q.text;
+
+        const opts = document.createElement('div');
+        opts.className = 'options';
+
+        q.options.forEach((o, oi) => {
+            const val = oi + 1;
+            const lbl = document.createElement('label');
+            lbl.className = 'option';
+            lbl.id = 'opt-' + i + '-' + val;
+
+            const inp = document.createElement('input');
+            inp.type = q.multiple ? 'checkbox' : 'radio';
+            inp.name = 'q-' + i;
+            inp.value = val;
+            inp.onchange = () => onSel(i);
+
+            const sp = document.createElement('span');
+            sp.textContent = o;
+
+            lbl.appendChild(inp);
+            lbl.appendChild(sp);
+            opts.appendChild(lbl);
+        });
+
+        card.appendChild(header);
+        card.appendChild(text);
+        card.appendChild(opts);
+        box.appendChild(card);
+    });
+}
+
+function onSel(i) {
+    if (isFinished) return;
+    const inps = document.querySelectorAll('input[name="q-' + i + '"]');
+    let ok = false;
+    inps.forEach(inp => {
+        const l = document.getElementById('opt-' + i + '-' + inp.value);
+        if (inp.checked) { l.classList.add('selected'); ok = true; }
+        else { l.classList.remove('selected'); }
+    });
+    document.getElementById('nav-' + i).classList.toggle('answered', ok);
+    updateProgress();
+}
+
+function updateProgress() {
+    document.getElementById('progressPill').textContent = 'Отвечено: ' + document.querySelectorAll('.nav-btn.answered').length + ' / ' + questions.length;
+}
+
+function finishQuiz() {
+    isFinished = true;
+    let score = 0;
+    questions.forEach((q, i) => {
+        const inps = document.querySelectorAll('input[name="q-' + i + '"]');
+        const ch = [];
+        inps.forEach(inp => {
+            inp.disabled = true;
+            const v = Number(inp.value);
+            if (inp.checked) ch.push(v);
+            const l = document.getElementById('opt-' + i + '-' + v);
+            l.classList.remove('selected');
+            if (q.correct.includes(v)) l.classList.add('correct');
+            else if (inp.checked) l.classList.add('wrong');
+        });
+        const right = ch.length === q.correct.length && ch.every(v => q.correct.includes(v));
+        const nb = document.getElementById('nav-' + i);
+        nb.classList.remove('answered');
+        if (right) { score++; nb.classList.add('res-ok'); }
+        else { nb.classList.add('res-err'); }
+    });
+    const p = Math.round(score / questions.length * 100);
+    document.getElementById('scoreNum').textContent = score + ' из ' + questions.length + ' (' + p + '%)';
+    document.getElementById('scoreSub').textContent = p >= 80 ? 'Отличный результат!' : p >= 60 ? 'Хорошо, но есть над чем поработать.' : 'Стоит повторить материал.';
+    document.getElementById('scoreBox').style.display = 'block';
+    document.getElementById('submitBtn').style.display = 'none';
+    document.getElementById('retryBtn').style.display = 'inline-flex';
+}
+
+const evSource = new EventSource('/api/online');
+evSource.onmessage = (e) => {
+    document.getElementById('onlinePill').textContent = '● Онлайн: ' + e.data;
+};
+
+buildRangeButtons();
+loadRandomQuiz();
+</script>
+</body>
+</html>
